@@ -14,6 +14,8 @@ export default function Navbar() {
         <ul className="hidden md:flex gap-8 text-gray-700 font-medium">
           <li><Link href="/">Home</Link></li>
           <li><Link href="/dashboard">Dashboard</Link></li>
+          <li><Link href="/view-tender">View Tender</Link></li>
+          <li><Link href="/technical-agent">Technical Agent</Link></li>
           <li><Link href="/pricing">Pricing</Link></li>
           <li><Link href="/contact">Contact</Link></li>
         </ul>

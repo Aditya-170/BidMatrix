@@ -775,10 +775,117 @@ const TechnicalAgentApp = () => {
         showNotification("success", "Report exported successfully!");
     };
 
-    const sendToPricingAgent = () => {
+    const sendToPricingAgent = async () => {
         if (!matchingResults) return;
 
-        showNotification("success", "Results sent to Pricing Agent!");
+        try {
+            // Prepare data to send to pricing agent
+            const pricingPayload = {
+                tenderId: matchingResults.tenderId,
+                tenderTitle: matchingResults.tenderTitle,
+                totalArea: matchingResults.totalArea,
+                totalProducts: matchingResults.totalProducts,
+                projectType: getApplicationFromTender(selectedTender),
+                location: selectedTender?.location,
+
+                // Send ALL top 3 matches for each product
+                allMatches: matchingResults.matches.map(match => ({
+                    rfpProduct: match.rfpProduct,
+                    category: getPaintCategory(match.rfpProduct),
+                    quality: getPaintQuality(match.rfpProduct),
+
+                    // Send all top 3 matches
+                    top3Matches: match.topMatches.map((topMatch, index) => ({
+                        rank: index + 1,
+                        sku: topMatch.product.sku,
+                        name: topMatch.product.name,
+                        category: topMatch.product.category,
+                        type: topMatch.product.type,
+                        specifications: topMatch.product.specifications,
+                        price: topMatch.product.price,
+                        matchScore: topMatch.matchScore,
+                        compliance: topMatch.compliance,
+                        coverage: topMatch.coverage,
+                        quantity: topMatch.quantity,
+                        estimatedCost: topMatch.estimatedCost,
+                        stock: topMatch.product.stock,
+                        bestFor: topMatch.product.bestFor
+                    })),
+
+                    // Also send the selected match (top 1)
+                    selectedMatch: {
+                        sku: match.selectedMatch.product.sku,
+                        name: match.selectedMatch.product.name,
+                        price: match.selectedMatch.product.price,
+                        matchScore: match.selectedMatch.matchScore,
+                        quantity: match.selectedMatch.quantity,
+                        estimatedCost: match.selectedMatch.estimatedCost,
+                        compliance: match.selectedMatch.compliance
+                    }
+                })),
+
+                // Bill of Materials summary
+                billOfMaterials: {
+                    totalQuantity: matchingResults.summary.totalQuantityRequired,
+                    totalMaterialCost: matchingResults.summary.estimatedCost,
+                    products: matchingResults.matches.map(match => ({
+                        rfpProduct: match.rfpProduct,
+                        selectedSku: match.selectedMatch.product.sku,
+                        quantity: match.selectedMatch.quantity,
+                        unitPrice: match.selectedMatch.product.price,
+                        totalCost: match.selectedMatch.estimatedCost,
+                        matchScore: match.selectedMatch.matchScore
+                    }))
+                },
+
+                // Tender details
+                tenderDetails: {
+                    issuedBy: selectedTender?.issuedBy,
+                    schedule: selectedTender?.schedule,
+                    technicalSpecs: selectedTender?.technicalSpecs,
+                    scopeOfWork: selectedTender?.scopeOfWork,
+                    eligibilityCriteria: selectedTender?.eligibilityCriteria,
+                    commercial: selectedTender?.commercial
+                },
+
+                // Overall metrics
+                overallMetrics: {
+                    overallMatch: matchingResults.overallMatch,
+                    complianceScore: matchingResults.complianceScore,
+                    timestamp: matchingResults.timestamp
+                }
+            };
+
+            // Send to API endpoint
+            const response = await fetch('/api/pricing', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(pricingPayload)
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                // Navigate to pricing page with data
+                const queryParams = new URLSearchParams({
+                    tenderId: matchingResults.tenderId,
+                    source: 'technical-agent'
+                }).toString();
+
+                // Redirect to pricing page
+                window.location.href = `/pricing?${queryParams}`;
+
+                showNotification("success", "Data sent to Pricing Agent successfully!");
+            } else {
+                throw new Error('Failed to send data');
+            }
+
+        } catch (error) {
+            console.error("Error sending to pricing agent:", error);
+            showNotification("error", "Failed to send data to Pricing Agent");
+        }
     };
 
     const sendToMainOrchestrator = () => {
@@ -815,8 +922,8 @@ const TechnicalAgentApp = () => {
                 {notification && (
                     <div
                         className={`fixed top-6 right-6 z-50 px-6 py-4 rounded-xl shadow-2xl backdrop-blur-xl border-2 transform transition-all duration-500 animate-slide-in-right ${notification.type === "success"
-                                ? "bg-gradient-to-r from-emerald-500/20 to-teal-500/20 border-emerald-400/50 text-emerald-100"
-                                : "bg-gradient-to-r from-red-500/20 to-rose-500/20 border-red-400/50 text-red-100"
+                            ? "bg-gradient-to-r from-emerald-500/20 to-teal-500/20 border-emerald-400/50 text-emerald-100"
+                            : "bg-gradient-to-r from-red-500/20 to-rose-500/20 border-red-400/50 text-red-100"
                             }`}
                     >
                         <div className="flex items-center gap-3">
@@ -1009,10 +1116,10 @@ const TechnicalAgentApp = () => {
                                                                     {tender.tenderId}
                                                                 </span>
                                                                 <span className={`text-xs font-bold px-2 py-1 rounded ${tender.priority === 'high'
-                                                                        ? 'bg-red-500/20 text-red-300'
-                                                                        : tender.priority === 'medium'
-                                                                            ? 'bg-yellow-500/20 text-yellow-300'
-                                                                            : 'bg-green-500/20 text-green-300'
+                                                                    ? 'bg-red-500/20 text-red-300'
+                                                                    : tender.priority === 'medium'
+                                                                        ? 'bg-yellow-500/20 text-yellow-300'
+                                                                        : 'bg-green-500/20 text-green-300'
                                                                     }`}>
                                                                     {tender.priority}
                                                                 </span>
@@ -1286,17 +1393,17 @@ const TechnicalAgentApp = () => {
                                                                                 <td key={matchIdx} className={`py-4 px-6 ${matchIdx === 0 ? 'border-l border-slate-700' : ''
                                                                                     }`}>
                                                                                     <div className={`p-3 rounded-lg border-2 ${matchIdx === 0
-                                                                                            ? 'bg-emerald-950/30 border-emerald-500/50'
-                                                                                            : matchIdx === 1
-                                                                                                ? 'bg-yellow-950/30 border-yellow-500/50'
-                                                                                                : 'bg-red-950/30 border-red-500/50'
+                                                                                        ? 'bg-emerald-950/30 border-emerald-500/50'
+                                                                                        : matchIdx === 1
+                                                                                            ? 'bg-yellow-950/30 border-yellow-500/50'
+                                                                                            : 'bg-red-950/30 border-red-500/50'
                                                                                         }`}>
                                                                                         <div className="flex items-center justify-between mb-2">
                                                                                             <div className="font-bold text-white text-sm">
                                                                                                 {topMatch.product.sku}
                                                                                             </div>
                                                                                             <div className={`text-lg font-black ${matchIdx === 0 ? 'text-emerald-400' :
-                                                                                                    matchIdx === 1 ? 'text-yellow-400' : 'text-red-400'
+                                                                                                matchIdx === 1 ? 'text-yellow-400' : 'text-red-400'
                                                                                                 }`}>
                                                                                                 {topMatch.matchScore}%
                                                                                             </div>
@@ -1309,10 +1416,10 @@ const TechnicalAgentApp = () => {
                                                                                         </div>
                                                                                         <div className="mt-2">
                                                                                             <span className={`text-xs px-2 py-1 rounded-full ${topMatch.compliance.percentage >= 80
-                                                                                                    ? 'bg-emerald-500/20 text-emerald-300'
-                                                                                                    : topMatch.compliance.percentage >= 60
-                                                                                                        ? 'bg-yellow-500/20 text-yellow-300'
-                                                                                                        : 'bg-red-500/20 text-red-300'
+                                                                                                ? 'bg-emerald-500/20 text-emerald-300'
+                                                                                                : topMatch.compliance.percentage >= 60
+                                                                                                    ? 'bg-yellow-500/20 text-yellow-300'
+                                                                                                    : 'bg-red-500/20 text-red-300'
                                                                                                 }`}>
                                                                                                 Compliance: {Math.round(topMatch.compliance.percentage)}%
                                                                                             </span>
@@ -1473,10 +1580,10 @@ const TechnicalAgentApp = () => {
                                                                         </td>
                                                                         <td className="py-4 px-6">
                                                                             <span className={`px-3 py-1 rounded-full text-xs font-bold ${match.selectedMatch.matchScore >= 90
-                                                                                    ? 'bg-emerald-500/20 text-emerald-300'
-                                                                                    : match.selectedMatch.matchScore >= 70
-                                                                                        ? 'bg-yellow-500/20 text-yellow-300'
-                                                                                        : 'bg-red-500/20 text-red-300'
+                                                                                ? 'bg-emerald-500/20 text-emerald-300'
+                                                                                : match.selectedMatch.matchScore >= 70
+                                                                                    ? 'bg-yellow-500/20 text-yellow-300'
+                                                                                    : 'bg-red-500/20 text-red-300'
                                                                                 }`}>
                                                                                 {match.selectedMatch.matchScore >= 90 ? 'Perfect Match' :
                                                                                     match.selectedMatch.matchScore >= 70 ? 'Good Match' : 'Review Needed'}

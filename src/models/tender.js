@@ -12,7 +12,6 @@ const TenderSchema = new mongoose.Schema(
     scopeOfWork: {
       summary: { type: String, required: true },
       items: [{ type: String, required: true }],
-      // NEW: explicit numeric area details (optional for backward compatibility)
       builtUpAreaSqFt: { type: Number, required: false },
       internalAreaSqFt: { type: Number, required: false },
       externalAreaSqFt: { type: Number, required: false },

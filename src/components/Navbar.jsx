@@ -13,7 +13,7 @@ export default function Navbar() {
         {/* Desktop Menu */}
         <ul className="hidden md:flex gap-8 text-gray-700 font-medium">
           <li><Link href="/">Home</Link></li>
-          <li><Link href="/features">Features</Link></li>
+          <li><Link href="/dashboard">Dashboard</Link></li>
           <li><Link href="/pricing">Pricing</Link></li>
           <li><Link href="/contact">Contact</Link></li>
         </ul>

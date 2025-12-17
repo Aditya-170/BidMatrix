@@ -5,7 +5,7 @@ const pricingSchema = new mongoose.Schema({
   bid_id: {
     type: String,
     unique: false,
-    index: true,
+    index: false,
     default: function() {
       const timestamp = Date.now();
       const random = Math.floor(Math.random() * 1000);

@@ -32,7 +32,7 @@ export async function POST(request) {
     
     // Prepare the document
     const pricingDoc = {
-      bid_id: data.bid_id, // Will use default if not provided
+      bid_id: data.bid_id, 
       tender_id: data.tender_id,
       tender_name: data.tender_name || 'Unnamed Tender',
       price: data.price || Math.floor(Math.random() * 90 + 10) * 100000,
@@ -40,7 +40,7 @@ export async function POST(request) {
       total_area: data.total_area,
       cost_breakdown: data.cost_breakdown || {},
       selected_products: data.selected_products || [],
-      status: data.status || 'calculated',
+      status: data.status || 'draft',
       project_type: data.project_type || 'Commercial',
       location: data.location || 'Bangalore',
       company: data.company || 'Asian Paints',

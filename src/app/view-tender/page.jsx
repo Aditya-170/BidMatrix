@@ -318,7 +318,7 @@ const SalesAgentApp = () => {
 
   return (
     <>
-      <Navbar />
+      {/* <Navbar /> */}
       <div className="pt-24 min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-950 relative overflow-hidden">
 
         <div className="fixed inset-0 overflow-hidden pointer-events-none">

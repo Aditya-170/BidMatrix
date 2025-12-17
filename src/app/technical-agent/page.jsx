@@ -907,7 +907,7 @@ const TechnicalAgentApp = () => {
 
     return (
         <>
-            <Navbar />
+            {/* <Navbar /> */}
             <div className="pt-24 min-h-screen bg-gradient-to-br from-slate-950 via-emerald-950 to-slate-950 relative overflow-hidden">
 
                 {/* Background Effects */}
